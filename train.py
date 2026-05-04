@@ -2,7 +2,7 @@ import torch
 import torch.nn as nn
 from torch.utils.data import DataLoader, random_split
 from tqdm import tqdm
-
+import numpy as np
 import config
 from data.dataset_loader import PoissonDataset
 from models.fno_model import FNO2d
@@ -32,6 +32,8 @@ def train():
     optimizer = torch.optim.Adam(model.parameters(), lr=config.LEARNING_RATE)
     loss_fn = nn.MSELoss()
 
+    train_losses = []
+    test_losses = []
     print("Training started...\n")
 
     for epoch in range(config.EPOCHS):
@@ -69,8 +71,13 @@ def train():
 
         test_loss /= len(test_loader)
 
+        train_losses.append(train_loss)
+        test_losses.append(test_loss)
+
         print(f"Epoch {epoch+1}/{config.EPOCHS} | Train Loss: {train_loss:.6f} | Test Loss: {test_loss:.6f}")
 
+    np.save("train_losses.npy", np.array(train_losses))
+    np.save("test_losses.npy", np.array(test_losses))
     # 🔹 Save model
     torch.save(model.state_dict(), config.MODEL_SAVE_PATH)
     print("\nModel saved!")
