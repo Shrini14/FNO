@@ -1,48 +1,73 @@
-### Fourier Neural Operator (FNO)
+# Fourier Neural Operator for 2D Poisson Equation
 
-The Fourier Neural Operator (FNO) is a deep learning framework designed to learn mappings between infinite-dimensional function spaces. Unlike Physics-Informed Neural Networks (PINNs), which solve a single instance of a partial differential equation (PDE), FNO learns a global operator that generalizes across different input functions.
+## 📌 Overview
 
-#### Problem Formulation
-
-In this work, we consider the two-dimensional Poisson equation:
-
--∇²u(x, y) = f(x, y), (x, y) ∈ [0,1]²
-
-with homogeneous Dirichlet boundary conditions. The objective is to learn the mapping:
+This project implements a **Fourier Neural Operator (FNO)** to learn the mapping:
 
 f(x, y) → u(x, y)
 
-where f(x, y) is the source term and u(x, y) is the corresponding solution.
+where u(x, y) is the solution of the 2D Poisson equation:
 
-#### Dataset Generation
+-∇²u = f
 
-A dataset of input-output pairs was generated using a finite difference method (FDM). The input functions f(x, y) were constructed as smooth combinations of sinusoidal modes to ensure structured variability. The corresponding solutions u(x, y) were obtained by numerically solving the Poisson equation using an iterative scheme.
+with Dirichlet boundary conditions.
 
-#### Model Architecture
+---
 
-The FNO model consists of three main components:
+## 🧠 Key Idea
 
-1. Lifting Layer
-   The input function is lifted to a higher-dimensional feature space using a linear transformation.
+Instead of solving the PDE numerically for each input, FNO learns a **global operator** that maps input functions to output solutions using Fourier transforms.
 
-2. Fourier Layers
-   The core of the model applies spectral convolution in the Fourier domain. The input is transformed using the Fast Fourier Transform (FFT), multiplied by learnable weights for selected low-frequency modes, and transformed back using the inverse FFT.
+---
 
-3. Projection Layer
-   The high-dimensional features are projected back to the solution space.
+## ⚙️ Methodology
 
-Additionally, skip connections using pointwise (1×1) convolutions are employed to capture local interactions.
+1. Generate dataset using finite difference method
+2. Train FNO model using spectral convolution layers
+3. Evaluate predictions against ground truth
 
-#### Training
+---
 
-The model is trained using supervised learning with a mean squared error (MSE) loss between the predicted and ground truth solutions. The dataset is normalized to improve training stability.
+## 🗂️ Project Structure
 
-#### Results
+* `data/` → dataset generation and solver
+* `models/` → FNO architecture
+* `train.py` → training pipeline
+* `evaluate.py` → visualization
 
-The trained model successfully approximates the solution operator, producing predictions that closely match the ground truth solutions. The results demonstrate that FNO effectively captures the global structure of PDE solutions.
+---
 
-#### Discussion
+## 🚀 How to Run
 
-The FNO model leverages the smoothness of PDE solutions by operating in the frequency domain, focusing on dominant low-frequency modes. This enables efficient learning of global patterns and strong generalization across different input functions.
+### 1. Generate dataset
 
-This approach highlights the advantage of neural operators over traditional neural networks, particularly in learning solution families rather than individual solutions.
+python main_data.py
+
+### 2. Train model
+
+python train.py
+
+### 3. Evaluate results
+
+python evaluate.py
+
+---
+
+## 📊 Results
+
+The model successfully learns the operator mapping and produces accurate predictions of the Poisson solution.
+
+---
+
+## 🔧 Technologies Used
+
+* PyTorch
+* NumPy
+* Matplotlib
+
+---
+
+## 📌 Future Work
+
+* Extend to time-dependent PDEs (Heat Equation)
+* Apply to Navier-Stokes equations
